@@ -6,15 +6,15 @@ description: Add a new app to the k3s cluster under Argo CD, as a Helm chart in 
 # Add a service
 
 Every service on the cluster touches the same places. Work through them in order
-and do not skip one: a service missing from Dependabot is as unfinished as one
-that does not deploy.
+and do not skip one: a service whose images Renovate does not see is as
+unfinished as one that does not deploy.
 
 | Step | Files |
 |---|---|
 | 1. Chart | `charts/<name>/Chart.yaml`, `charts/<name>/values.yaml`, `charts/<name>/templates/*`, `charts/<name>/README.md` |
 | 2. Argo CD Application | `apps/templates/<name>.yaml` |
 | 3. Secrets (only if needed) | `mise.toml` |
-| 4. Dependabot | `.github/dependabot.yml` |
+| 4. Renovate | — |
 | 5. Lint, commit, deploy | — |
 
 `charts/hello/` and `apps/templates/hello.yaml` are a complete worked example.
@@ -117,8 +117,8 @@ A local chart under `charts/`, like `charts/hello/`.
   `## Install` / `## Upgrade` / `## Uninstall`. Uninstall always says: delete
   `apps/templates/<name>.yaml` and push, that the app keeps running until its
   resources are deleted too (the Application has no resources-finalizer), how to
-  delete them, that deleting the Ingress removes the device from the tailnet,
-  and to remove its line from `.github/dependabot.yml`.
+  delete them, and that deleting the Ingress removes the device from the
+  tailnet.
 
 Check it renders: `helm template <name> charts/<name>/`.
 
@@ -198,10 +198,13 @@ mise renders `run` with Tera first: avoid `{{`, `{%` and `{#` in the script
 refers to the Secret by name and does not create it. Mention the task under
 `## Install` in the chart's README.
 
-## 4. Dependabot
+## 4. Renovate
 
-Add `/charts/<name>` to the `docker` entry's `directories` in
-`.github/dependabot.yml`, before `/cluster/manifests`.
+Renovate reads the images of every `values.yaml` (a key ending in `image` with
+`repository` and `tag`, as in `charts/hello/values.yaml`), so there is nothing
+to add. Check that it sees the new chart's: stage the chart
+(`git add charts/<name>`), run `mise run renovate-dry-run`, and look for
+`charts/<name>/values.yaml` in its report.
 
 ## 5. Lint, commit, deploy
 
@@ -210,8 +213,8 @@ mise run fmt
 mise run lint    # rumdl, ct lint on apps/ and every chart, the inventory, mise fmt, tombi
 ```
 
-Commit as one `feat: <name>` commit: the chart, the Application, any task in
-`mise.toml`, and Dependabot. Use the `commit` skill if it is available.
+Commit as one `feat: <name>` commit: the chart, the Application and any task
+in `mise.toml`. Use the `commit` skill if it is available.
 
 Pushing to the branch Argo CD watches (`repo_revision` in
 `cluster/settings.toml`) changes the live cluster: ask before pushing. If the

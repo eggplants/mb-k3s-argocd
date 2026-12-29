@@ -8,7 +8,7 @@ Argo CD deploys it from `apps/templates/hello.yaml`, which the `apps` Applicatio
 
 ## Upgrade
 
-Change `image.tag` (the tag and the digest of its multi-arch index) in `values.yaml`, and `appVersion` in `Chart.yaml`, then push. Dependabot opens these pull requests monthly.
+Change `image.tag` (the tag and the digest of its multi-arch index) in `values.yaml`, and `appVersion` in `Chart.yaml`, then push. Renovate opens a pull request for `image.tag` once a month; change `appVersion` in it to match.
 
 ## Uninstall
 
@@ -18,4 +18,4 @@ Delete `apps/templates/hello.yaml` and push: Argo CD prunes the Application. The
 kubectl delete namespace hello
 ```
 
-Deleting the Ingress removes the `hello` device from the tailnet. Then delete `charts/hello/` and its line in `.github/dependabot.yml`.
+Deleting the Ingress removes the `hello` device from the tailnet. Then delete `charts/hello/`.

@@ -1,0 +1,65 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:best-practices",
+    ":semanticCommits",
+    ":prHourlyLimitNone"
+  ],
+  "ignorePresets": ["security:minimumReleaseAgeNpm"],
+  "timezone": "Asia/Tokyo",
+  "schedule": ["* * 1 * *"],
+  "minimumReleaseAge": "7 days",
+  "labels": ["dependencies"],
+  "kubernetes": {
+    "managerFilePatterns": ["/(^|/)cluster/manifests/[^/]+\\.ya?ml$/"]
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "The chart versions of the k3s HelmChart manifests: `repo`, `chart` and `version`, in that order.",
+      "managerFilePatterns": ["/(^|/)cluster/manifests/[^/]+\\.ya?ml$/"],
+      "matchStrings": [
+        "repo: (?<registryUrl>\\S+)\\s+chart: (?<depName>\\S+)\\s+version: (?<currentValue>\\S+)"
+      ],
+      "datasourceTemplate": "helm"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "One pull request a month for the actions, digests and version comments alike.",
+      "matchManagers": ["github-actions"],
+      "groupName": "github-actions"
+    },
+    {
+      "description": "One pull request a month for the tools mise.toml pins.",
+      "matchManagers": ["mise"],
+      "groupName": "mise tools"
+    },
+    {
+      "description": "One pull request a month for the image tags in the charts' values.yaml and in the plain manifests.",
+      "matchDatasources": ["docker"],
+      "groupName": "docker images"
+    },
+    {
+      "description": "One pull request a month for the charts k3s installs from the HelmChart manifests.",
+      "matchDatasources": ["helm"],
+      "groupName": "helm charts"
+    },
+    {
+      "description": "The Plans name rancher/k3s-upgrade without a tag: system-upgrade-controller adds the one the channel resolves to, which a pinned digest would break.",
+      "matchDepNames": ["rancher/k3s-upgrade"],
+      "enabled": false
+    },
+    {
+      "description": "ghcr.io, quay.io, gcr.io and mcr.microsoft.com give no release date, which minimumReleaseAge waits on: their images would never come up, so they go ahead as soon as they are out, as with Dependabot.",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": [
+        "ghcr.io/**",
+        "quay.io/**",
+        "gcr.io/**",
+        "mcr.microsoft.com/**"
+      ],
+      "minimumReleaseAge": null
+    }
+  ]
+}

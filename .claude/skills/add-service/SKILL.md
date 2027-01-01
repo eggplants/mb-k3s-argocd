@@ -203,7 +203,8 @@ refers to the Secret by name and does not create it. Mention the task under
 Renovate reads the images of every `values.yaml` (a key ending in `image` with
 `repository` and `tag`, as in `charts/hello/values.yaml`), so there is nothing
 to add. Check that it sees the new chart's: stage the chart
-(`git add charts/<name>`), run `mise run renovate-dry-run`, and look for
+(`git add charts/<name>`), run
+`renovate --platform=local --report-type=logging`, and look for
 `charts/<name>/values.yaml` in its report.
 
 ## 5. Lint, commit, deploy

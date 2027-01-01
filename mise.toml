@@ -229,7 +229,7 @@ run = "renovate-config-validator --strict"
 env = { RENOVATE_X_IGNORE_RE2 = "true" }
 tools.node = "26.15.1"
 # https://github.com/yarnpkg/berry/issues/7182
-tools."npm:renovate".version = "45.52.0"
+tools."npm:renovate".version = "45.53.0"
 tools."npm:renovate".trust_policy_excludes = ["@yarnpkg/libzip@3.2.2"]
 
 [tasks.renovate-dry-run]
@@ -238,5 +238,5 @@ run = "renovate --platform=local --report-type=logging"
 env = { RENOVATE_X_IGNORE_RE2 = "true" }
 tools.node = "26.15.1"
 # https://github.com/yarnpkg/berry/issues/7182
-tools."npm:renovate".version = "45.52.0"
+tools."npm:renovate".version = "45.53.0"
 tools."npm:renovate".trust_policy_excludes = ["@yarnpkg/libzip@3.2.2"]
